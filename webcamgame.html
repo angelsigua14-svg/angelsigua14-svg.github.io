@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micro-Señas</title>
+    <!-- Tailwind CSS CDN para un diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Importa la tipografía pixelada 'Press Start 2P' de Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background-color: #003366; /* Azul Oscuro como fondo principal */
+            color: #FFFFFF; /* Blanco para el texto */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        /* Estilos de la paleta de colores del proyecto */
+        .bg-accent-yellow { background-color: #FFFF00; }
+        .text-main-blue { color: #0000FF; }
+        .bg-main-blue { background-color: #0000FF; }
+        .text-dark-blue { color: #003366; }
+        .bg-dark-blue { background-color: #003366; }
+        .border-celeste { border-color: #B2FFFF; }
+        .text-celeste { color: #B2FFFF; }
+
+        /* Estilo para los botones con efecto 3D pixelado */
+        .btn-pixel {
+            box-shadow: 4px 4px 0px #2271B3;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .btn-pixel:active {
+            transform: translateY(2px) translateX(2px);
+            box-shadow: 2px 2px 0px #2271B3;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Contenedor principal del juego con estilo retro -->
+    <div id="game-container" class="w-full max-w-2xl bg-white text-dark-blue rounded-lg shadow-2xl p-8 border-4 border-celeste">
+
+        <!-- Pantalla de inicio -->
+        <div id="start-screen" class="w-full flex flex-col items-center justify-center text-center transition-opacity duration-500">
+            <h1 class="text-3xl lg:text-5xl font-extrabold text-dark-blue mb-4">MICRO-SEÑAS</h1>
+            <p class="text-xl lg:text-3xl font-bold text-main-blue mb-8">¿QUÉ LETRA ES?</p>
+            <div class="space-y-4 text-sm lg:text-base">
+                <p class="text-gray-700">¡FUSIONA LA TECNOLOGÍA CON LA EMPATÍA!</p>
+                <p class="text-gray-500">APRENDE EL LENGUAJE DE SEÑAS Y CONÉCTATE CON LOS DEMÁS.</p>
+            </div>
+            <button id="start-btn" class="mt-12 w-full max-w-xs py-4 px-8 rounded-lg bg-accent-yellow text-dark-blue btn-pixel text-xl transition-transform transform hover:scale-105">
+                EMPEZAR
+            </button>
+        </div>
+
+        <!-- Pantalla de juego -->
+        <div id="game-screen" class="hidden w-full flex-col items-center justify-center text-center transition-opacity duration-500">
+            <p id="game-phase-title" class="text-xl lg:text-2xl font-bold text-main-blue mb-4"></p>
+            
+            <!-- Contenedor del juego (letra y cámara) con estilo de ventana de juego retro -->
+            <div class="w-full bg-dark-blue rounded-lg p-6 border-4 border-celeste shadow-md flex flex-col items-center">
+                <p id="instruction-text" class="text-white text-sm lg:text-base font-semibold mb-4"></p>
+                <div class="relative w-full h-48 bg-gray-600 rounded-lg overflow-hidden border-4 border-white mb-4 shadow-inner">
+                    <video id="webcam-video" class="w-full h-full object-cover" autoplay></video>
+                    <div id="camera-placeholder" class="absolute inset-0 flex items-center justify-center bg-gray-800">
+                        <p class="text-center text-xs text-gray-400">ESPACIO DE LA CÁMARA</p>
+                    </div>
+                </div>
+                <div class="w-full h-24 flex items-center justify-center bg-accent-yellow rounded-lg shadow-inner border-2 border-celeste mb-4">
+                    <p id="letter-display" class="text-6xl text-dark-blue"></p>
+                </div>
+            </div>
+
+            <!-- Botones de control del juego con estilo pixelado -->
+            <div class="mt-8 space-y-4 w-full max-w-xs">
+                <button id="simulate-btn" class="w-full py-3 px-6 rounded-lg bg-[#2271B3] text-white btn-pixel text-lg">
+                    SIMULAR DETECCIÓN
+                </button>
+                <button id="restart-btn" class="w-full py-3 px-6 rounded-lg bg-gray-300 text-gray-700 btn-pixel text-lg">
+                    REINICIAR
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicializa la vista de la cámara web (placeholder)
+navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => {
+        webcamVideo.srcObject = stream;
+        cameraPlaceholder.style.display = 'none';
+    })
+    .catch(err => {
+        console.error("Error al acceder a la cámara:", err);
+        cameraPlaceholder.style.display = 'flex';
+        cameraPlaceholder.innerHTML = '<p class="text-center text-xs text-red-400">No se pudo acceder a la cámara.<br>Verifica los permisos.</p>';
+    });
+        // Variables globales del juego
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+        const words = ['HOLA', 'PAZ', 'AMOR', 'MESA', 'SOL'];
+        
+        let currentPhase = 'start'; // 'start' | 'phase1' | 'phase2'
+        let currentIndex = 0; // Para el progreso en las fases
+        
+        // Elementos del DOM
+        const startScreen = document.getElementById('start-screen');
+        const startButton = document.getElementById('start-btn');
+        const gameScreen = document.getElementById('game-screen');
+        const gamePhaseTitle = document.getElementById('game-phase-title');
+        const instructionText = document.getElementById('instruction-text');
+        const letterDisplay = document.getElementById('letter-display');
+        const simulateButton = document.getElementById('simulate-btn');
+        const restartButton = document.getElementById('restart-btn');
+        const webcamVideo = document.getElementById('webcam-video');
+        const cameraPlaceholder = document.getElementById('camera-placeholder');
+
+        // Función para mostrar la pantalla de inicio
+        function showStartScreen() {
+            startScreen.classList.remove('hidden');
+            gameScreen.classList.add('hidden');
+            // Restablecer el estado del juego
+            currentIndex = 0;
+            simulateButton.disabled = false;
+            simulateButton.textContent = 'SIMULAR DETECCIÓN';
+        }
+
+        // Función para iniciar la Fase 1 (Abecedario)
+        function startPhase1() {
+            currentPhase = 'phase1';
+            currentIndex = 0;
+            gamePhaseTitle.textContent = 'FASE 1: APRENDIENDO LETRAS';
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            showNextLetter();
+        }
+
+        // Muestra la siguiente letra del abecedario en Fase 1
+        function showNextLetter() {
+            if (currentIndex < alphabet.length) {
+                const letter = alphabet[currentIndex];
+                instructionText.textContent = `¡ENSEÑA LA SEÑA PARA LA LETRA "${letter}"!`;
+                letterDisplay.textContent = letter;
+            } else {
+                // Todas las letras han sido mostradas, pasar a la siguiente fase
+                startPhase2();
+            }
+        }
+        
+        // Inicia la Fase 2 (Deletreando Conexiones)
+        function startPhase2() {
+            currentPhase = 'phase2';
+            currentIndex = 0;
+            gamePhaseTitle.textContent = 'FASE 2: DELETREANDO CONEXIONES';
+            showNextWordLetter();
+        }
+
+        // Muestra la siguiente letra de la palabra en Fase 2
+        function showNextWordLetter() {
+            const word = words[Math.floor(Math.random() * words.length)];
+            const letter = word[currentIndex];
+            instructionText.textContent = `¡DELETREA LA PALABRA "${word}"! MUESTRA LA SEÑA PARA "${letter}".`;
+            letterDisplay.textContent = letter;
+        }
+
+        // *** ESPACIO PARA EL CÓDIGO DE RECONOCIMIENTO DE SEÑAS CON TENSORFLOW.JS ***
+        // Aquí es donde se integraría la lógica de la cámara web y la detección de la IA.
+        // La función `simulateDetection` sirve como un marcador de posición para este proceso.
+
+        function simulateDetection() {
+            if (currentPhase === 'phase1') {
+                currentIndex++;
+                showNextLetter();
+            } else if (currentPhase === 'phase2') {
+                const currentWord = instructionText.textContent.split('"')[1];
+                const currentWordLength = currentWord.length;
+
+                if (currentIndex < currentWordLength - 1) {
+                    currentIndex++;
+                    const nextLetter = currentWord[currentIndex];
+                    instructionText.textContent = `¡DELETREA LA PALABRA "${currentWord}"! MUESTRA LA SEÑA PARA "${nextLetter}".`;
+                    letterDisplay.textContent = nextLetter;
+                } else {
+                    // La palabra ha sido completada
+                    instructionText.textContent = '¡FELICIDADES, HAS COMPLETADO LA PALABRA!';
+                    letterDisplay.textContent = '¡GENIAL!';
+                    simulateButton.disabled = true;
+                    simulateButton.textContent = 'JUEGO TERMINADO';
+                }
+            }
+        }
+
+        // Event Listeners
+        startButton.addEventListener('click', startPhase1);
+        simulateButton.addEventListener('click', simulateDetection);
+        restartButton.addEventListener('click', showStartScreen);
+        
+        // Inicializa la vista de la cámara web (placeholder)
+        // navigator.mediaDevices.getUserMedia({ video: true })
+        //     .then(stream => {
+        //         webcamVideo.srcObject = stream;
+        //         cameraPlaceholder.style.display = 'none';
+        //     })
+        //     .catch(err => {
+        //         console.error("Error al acceder a la cámara:", err);
+        //         cameraPlaceholder.style.display = 'flex';
+        //     });
+    </script>
+</body>
+</html>

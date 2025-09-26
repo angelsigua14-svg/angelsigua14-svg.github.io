@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micro-Señas</title>
+    <!-- Tailwind CSS CDN para un diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Importa la tipografía pixelada 'Press Start 2P' de Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background-color: #003366; /* Azul Oscuro como fondo principal */
+            color: #FFFFFF; /* Blanco para el texto */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        /* Estilos de la paleta de colores del proyecto */
+        .bg-accent-yellow { background-color: #FFFF00; }
+        .text-main-blue { color: #0000FF; }
+        .bg-main-blue { background-color: #0000FF; }
+        .text-dark-blue { color: #003366; }
+        .bg-dark-blue { background-color: #003366; }
+        .border-celeste { border-color: #B2FFFF; }
+        .text-celeste { color: #B2FFFF; }
+
+        /* Estilo para los botones con efecto 3D pixelado */
+        .btn-pixel {
+            box-shadow: 4px 4px 0px #2271B3;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .btn-pixel:active {
+            transform: translateY(2px) translateX(2px);
+            box-shadow: 2px 2px 0px #2271B3;
+        }
+
+        /* Estilo para las tarjetas de juego en el menú */
+        .game-card {
+            background-color: #fff;
+            color: #003366;
+            border-radius: 8px;
+            border: 4px solid #2271B3;
+            padding: 1rem;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            box-shadow: 6px 6px 0px #2271B3;
+        }
+        .game-card:hover {
+            transform: translateY(-4px) translateX(-4px);
+            box-shadow: 10px 10px 0px #2271B3;
+        }
+        .game-card:active {
+            transform: translateY(0) translateX(0);
+            box-shadow: 6px 6px 0px #2271B3;
+        }
+        .game-card-icon {
+            font-size: 3rem;
+            line-height: 1;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Estilo para el modal */
+        .modal {
+            background-color: #003366;
+            border: 4px solid #B2FFFF;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Contenedor principal del juego con estilo retro -->
+    <div id="game-container" class="w-full max-w-2xl bg-white text-dark-blue rounded-lg shadow-2xl p-8 border-4 border-celeste">
+        
+        <!-- Pantalla del Menú Principal -->
+        <div id="main-menu-screen" class="w-full flex flex-col items-center justify-center text-center">
+            <h1 class="text-3xl lg:text-5xl font-extrabold text-dark-blue mb-4">MICRO-SEÑAS</h1>
+            <p class="text-xl lg:text-3xl font-bold text-main-blue mb-8">MENÚ PRINCIPAL</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-lg">
+                
+                <!-- Tarjeta de juego: Verdad o Mentira -->
+                <div id="game-truth-lie" class="game-card">
+                    <a href="trueorfalse.html" style="text-decoration: none; color: inherit;">
+                    <span class="game-card-icon text-accent-yellow">?</span>
+                    <h3 class="text-lg font-bold mb-2">VERDAD O MENTIRA</h3>
+                    <p class="text-xs text-gray-600">¿CORRESPONDE LA SEÑA CON LA LETRA?</p>
+                </div>
+
+                <!-- Tarjeta de juego: Modalidad Multijugador -->
+                <div id="game-multiplayer" class="game-card">
+                    <span class="game-card-icon text-celeste">👾</span>
+                    <h3 class="text-lg font-bold mb-2">TELÉFONO ROTO</h3>
+                    <p class="text-xs text-gray-600">UN JUEGO MULTIJUGADOR DE COMUNICACIÓN</p>
+                </div>
+                
+                <!-- Tarjeta de juego: ¿Qué letra es? -->
+                <div id="game-what-letter" class="game-card">
+                    <a href="webcamgame.html" style="text-decoration: none; color: inherit;">
+                    <span class="game-card-icon text-main-blue">🔍</span>
+                    <h3 class="text-lg font-bold mb-2">¿QUÉ LETRA ES?</h3>
+                    <p class="text-xs text-gray-600">APRENDE EL ABECEDARIO CON LA CÁMARA.</p>
+                </div>
+            </div>
+        </div>
